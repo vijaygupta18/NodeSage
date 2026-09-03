@@ -1,5 +1,10 @@
 # NodeSage
 
+[![CI](https://img.shields.io/github/actions/workflow/status/vijaygupta18/NodeSage/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/vijaygupta18/NodeSage/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/vijaygupta18/NodeSage?style=flat-square)](LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
+[![Powered by Ollama](https://img.shields.io/badge/powered%20by-Ollama-black?style=flat-square)](https://ollama.com)
+
 RAG-powered repo Q&A and code fixer CLI. Train it on any codebase, ask anything about the code, and fix issues — all locally using Ollama. Zero API costs, your code never leaves your machine.
 
 Supports **40+ languages** including JavaScript, TypeScript, Python, Go, Rust, Java, C/C++, Ruby, PHP, Haskell, Dart, Lua, SQL, Terraform, and many more.
@@ -40,11 +45,25 @@ ollama pull nomic-embed-text       # Embedding model for RAG (~274MB)
 ### 3. Install NodeSage
 
 ```bash
-git clone <repo-url> && cd nodesage
-npm install
+git clone https://github.com/vijaygupta18/NodeSage.git && cd NodeSage
+npm ci
 npm run build
 npm link    # Makes 'nodesage' available globally
 ```
+
+### Quick start
+
+```bash
+cd ~/code/my-project
+nodesage train      # index the repo into ~/.nodesage/ (incremental on re-runs)
+nodesage chat       # ask questions; /fix <file> to patch something from the REPL
+```
+
+Want to see the fixer in action without touching your own code? The repo ships
+with `test-bad-code.js`, a deliberately insecure Express app (SQL/command
+injection, hardcoded secrets, path traversal, sync I/O, unbounded cache, N+1
+queries). Run `nodesage fix ./test-bad-code.js` and answer **no** at the apply
+prompt to keep the fixture as-is.
 
 ## Usage
 
@@ -232,19 +251,24 @@ nodesage/
 │   ├── chat.ts           # Interactive chat REPL with streaming markdown
 │   ├── fixer.ts          # Fix command logic (standalone + interactive)
 │   └── reporter.ts       # Terminal output (spinner, markdown rendering, diffs)
+├── test-bad-code.js      # Intentionally bad Express app — fixture for trying `nodesage fix`
 ├── package.json
 └── tsconfig.json
 ```
 
 ## Tech Stack
 
-- **Runtime:** Node.js 18+ / TypeScript
+- **Runtime:** Node.js 20+ / TypeScript (`glob@11` requires Node 20 or newer)
 - **CLI:** Commander
 - **LLM:** Ollama (any model — configurable)
 - **Embeddings:** Ollama (nomic-embed-text default — configurable)
 - **Vector Store:** Vectra (local, file-based)
 - **Output:** Chalk (colored terminal with streaming markdown)
 
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the dev setup, how to try changes against the bundled fixture, and what CI checks.
+
 ## License
 
-MIT
+[MIT](LICENSE)
